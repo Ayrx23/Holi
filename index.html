@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Holi Multiverse Avatar Lab</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #ffffff, #f5f5f5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  transition: background 0.6s ease;
+}
+
+.container {
+  width: 95%;
+  max-width: 420px;
+  text-align: center;
+  padding: 20px;
+}
+
+h1 {
+  font-size: 26px;
+  margin-bottom: 15px;
+}
+
+input, button, select {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 10px;
+  border: none;
+  font-size: 14px;
+}
+
+button {
+  cursor: pointer;
+  background: black;
+  color: white;
+  transition: 0.3s;
+}
+
+button:hover {
+  opacity: 0.85;
+}
+
+.preview-box {
+  margin-top: 20px;
+  position: relative;
+}
+
+canvas {
+  width: 100%;
+  border-radius: 20px;
+  transition: 0.4s ease;
+}
+
+.badge {
+  margin-top: 10px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.hidden {
+  display: none;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>Holi Multiverse Avatar Lab</h1>
+
+<input type="text" id="username" placeholder="Enter Your Name">
+<input type="file" id="imageUpload" accept="image/*">
+
+<select id="mode">
+  <option value="neon">Neon Chaos</option>
+  <option value="warrior">Festival Warrior</option>
+  <option value="chill">Aesthetic Chill</option>
+</select>
+
+<input type="range" min="1" max="3" value="2" id="intensity">
+
+<button onclick="transformImage()">Transform</button>
+
+<div class="preview-box">
+  <canvas id="canvas"></canvas>
+</div>
+
+<div class="badge" id="resultText"></div>
+
+<button class="hidden" id="downloadBtn" onclick="downloadImage()">Download Avatar</button>
+
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const upload = document.getElementById("imageUpload");
+let img = new Image();
+
+upload.addEventListener("change", function(e) {
+  const reader = new FileReader();
+  reader.onload = function(event) {
+    img.src = event.target.result;
+  };
+  reader.readAsDataURL(e.target.files[0]);
+});
+
+function transformImage() {
+  if (!img.src) {
+    alert("Upload an image first.");
+    return;
+  }
+
+  const mode = document.getElementById("mode").value;
+  const intensity = document.getElementById("intensity").value;
+  const username = document.getElementById("username").value || "Holi Legend";
+
+  img.onload = function() {
+    canvas.width = img.width;
+    canvas.height = img.height;
+    ctx.drawImage(img, 0, 0);
+
+    applyColorOverlay(mode, intensity);
+
+    document.getElementById("resultText").innerText =
+      username + " – " + mode.toUpperCase() + " Mode Activated 🎨";
+
+    document.getElementById("downloadBtn").classList.remove("hidden");
+  };
+}
+
+function applyColorOverlay(mode, intensity) {
+  let colors;
+
+  if (mode === "neon") {
+    colors = ["rgba(255,0,150,0.4)", "rgba(0,255,255,0.4)"];
+    document.body.style.background = "#0f0f0f";
+  }
+  else if (mode === "warrior") {
+    colors = ["rgba(255,100,0,0.5)", "rgba(200,0,0,0.5)"];
+    document.body.style.background = "#1c1c1c";
+  }
+  else {
+    colors = ["rgba(255,182,193,0.4)", "rgba(173,216,230,0.4)"];
+    document.body.style.background = "#fdf6f9";
+  }
+
+  for (let i = 0; i < intensity * 10; i++) {
+    const x = Math.random() * canvas.width;
+    const y = Math.random() * canvas.height;
+    const radius = Math.random() * 100;
+
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, 2 * Math.PI);
+    ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+    ctx.fill();
+  }
+}
+
+function downloadImage() {
+  const link = document.createElement("a");
+  link.download = "holi-avatar.png";
+  link.href = canvas.toDataURL();
+  link.click();
+}
+</script>
+
+</body>
+</html>
